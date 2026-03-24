@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Linq Research Publishing — MLP Mockup</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;0,700;1,400&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',-apple-system,sans-serif;background:#f5f5f5;color:#1a1a1a;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+
+/* Screen switcher */
+.screen-nav{height:36px;background:#1e293b;display:flex;align-items:center;padding:0 16px;gap:2px;flex-shrink:0}
+.screen-btn{padding:6px 14px;border-radius:5px 5px 0 0;border:none;cursor:pointer;font-size:11px;font-weight:600;font-family:inherit;color:#94a3b8;background:transparent;transition:all .12s}
+.screen-btn:hover{color:#e2e8f0;background:#334155}
+.screen-btn.active{color:#fff;background:#f5f5f5;color:#1e293b}
+.screen{display:none;flex:1;overflow:hidden;flex-direction:column}
+.screen.active{display:flex}
+
+/* Common */
+.topbar{height:56px;background:#fff;border-bottom:1px solid #e5e5e7;display:flex;align-items:center;padding:0 16px;flex-shrink:0}
+.role-band{height:3px;flex-shrink:0}
+.role-band-blue{background:#2563eb}
+.role-band-purple{background:#7c3aed}
+.role-band-green{background:#059669}
+.role-pill-analyst{background:#eff6ff;color:#2563eb;font-size:14px;font-weight:700;padding:3px 10px;border-radius:10px;display:flex;align-items:center;gap:4px}
+.role-pill-sa{background:#faf5ff;color:#7c3aed;font-size:14px;font-weight:700;padding:3px 10px;border-radius:10px;display:flex;align-items:center;gap:4px}
+.topbar-left{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+.back-btn{width:28px;height:28px;border-radius:6px;border:none;background:transparent;cursor:pointer;color:#9ca3af;font-size:16px}
+.logo{font-weight:700;font-size:18px;color:#2563eb;white-space:nowrap}
+.topbar-mid{display:flex;align-items:center;gap:6px}
+.save-dot{width:5px;height:5px;border-radius:50%;background:#22c55e;display:inline-block}
+.topbar-right{display:flex;align-items:center;gap:8px;margin-left:auto}
+.pill{font-size:13px;font-weight:700;padding:3px 10px;border-radius:10px}
+.pill-draft{background:#e0e7ff;color:#3730a3}
+.pill-review{background:#fef3c7;color:#92400e}
+.pill-revision{background:#fef2f2;color:#dc2626}
+.pill-published{background:#f0fdf4;color:#059669}
+.pill-round{background:#f3f4f6;color:#6b7280}
+.avatars{display:flex;align-items:center;gap:0}
+.av{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;border:2.5px solid #fff;margin-left:-6px}
+.av:first-child{margin-left:0}
+.av-name{font-size:14px;color:#64748b;font-weight:500;margin-left:6px}
+.av1{background:#2563eb}.av2{background:#7c3aed}.av3{background:#059669}
+.btn{padding:8px 18px;border-radius:7px;border:none;cursor:pointer;font-size:14px;font-weight:600;font-family:inherit}
+.btn-o{background:#fff;border:1px solid #d1d5db;color:#374151}
+.btn-b{background:#2563eb;color:#fff}
+.btn-g{background:#059669;color:#fff}
+.btn-y{background:#f59e0b;color:#fff}
+.doc-input{border:none;outline:none;font-size:15px;color:#374151;font-weight:500;font-family:inherit;background:transparent;min-width:200px;padding:4px 8px;border-radius:4px}
+.doc-input:hover{background:#f3f4f6}
+
+/* Toolbar */
+.toolbar{height:42px;background:#fff;border-bottom:1px solid #e5e5e7;display:flex;align-items:center;padding:0 16px;gap:1px;flex-shrink:0}
+.tb{width:32px;height:30px;border-radius:4px;border:none;background:transparent;cursor:pointer;font-size:15px;color:#6b7280;display:flex;align-items:center;justify-content:center}
+.tb:hover{background:#f3f4f6;color:#111}
+.tb-sep{width:1px;height:16px;background:#e5e5e7;margin:0 4px}
+.tb-sel{font-size:13px;padding:2px 6px;border:1px solid #e5e5e7;border-radius:4px;color:#374151;background:#fff;font-family:inherit}
+
+/* Banner */
+.banner{padding:16px 24px;display:flex;align-items:center;gap:10px;flex-shrink:0;font-size:16px;font-weight:500}
+.banner-green{background:#f0fdf4;border-bottom:1px solid #bbf7d0;color:#166534}
+.banner-red{background:#fef2f2;border-bottom:1px solid #fecaca;color:#991b1b}
+.banner strong{font-weight:700}
+.banner-count{background:#dc2626;color:#fff;font-size:13px;font-weight:700;padding:3px 10px;border-radius:10px;margin-left:4px}
+.banner-links{margin-left:auto;display:flex;gap:6px}
+.banner-link{font-size:11px;padding:3px 10px;border-radius:4px;border:1px solid;cursor:pointer;font-weight:600;background:#fff}
+.banner-link-g{border-color:#bbf7d0;color:#059669}
+
+/* Main layout */
+.main-row{flex:1;display:flex;overflow:hidden}
+.editor-scroll{flex:1;overflow-y:auto;background:#f5f5f5}
+.editor-scroll::-webkit-scrollbar{width:5px}
+.editor-scroll::-webkit-scrollbar-thumb{background:#d1d5db;border-radius:3px}
+.page{max-width:740px;margin:16px auto 50px;background:#fff;border-radius:3px;box-shadow:0 1px 3px rgba(0,0,0,.05);padding:40px 64px 60px;position:relative}
+
+/* Meta */
+.meta{display:flex;border:1px solid #e2e8f0;border-radius:8px;overflow:hidden;margin-bottom:28px}
+.meta-c{flex:1;padding:8px 14px;border-right:1px solid #e2e8f0;display:flex;flex-direction:column;gap:1px}
+.meta-c:last-child{border-right:none}
+.meta-l{font-size:12px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.7px}
+.meta-v{font-size:17px;font-weight:600;color:#1e293b}
+.meta-v.buy{color:#059669}.meta-v.ticker{color:#2563eb}
+
+/* Typography */
+.serif{font-family:'Source Serif 4',Georgia,serif}
+.t1{font-size:36px;font-weight:700;color:#0f172a;line-height:1.25;margin-bottom:6px}
+.t-sub{font-size:18px;color:#64748b;line-height:1.6;margin-bottom:8px}
+.t-auth{font-size:13px;color:#94a3b8;margin-bottom:24px;padding-bottom:18px;border-bottom:2px solid #2563eb}
+.t-auth strong{color:#475569}
+.t-h2{font-size:22px;font-weight:700;color:#0f172a;margin:24px 0 10px}
+.t-p{font-size:17px;line-height:1.85;color:#334155;margin-bottom:12px}
+.callout{background:#f0f9ff;border-left:3px solid #2563eb;padding:12px 16px;border-radius:0 6px 6px 0;margin:16px 0}
+.callout-l{font-size:11px;font-weight:700;color:#2563eb;text-transform:uppercase;letter-spacing:.7px;margin-bottom:3px}
+
+/* Block affordance */
+.blk{position:relative;padding:2px 4px;border-radius:3px;cursor:text}
+.blk:hover{background:#fafbfc}
+.blk::before{content:'⋮⋮';position:absolute;left:-28px;top:50%;transform:translateY(-50%);font-size:11px;color:transparent;cursor:grab;letter-spacing:-2px}
+.blk:hover::before{color:#d1d5db}
+
+/* Highlights */
+.hl-team{background:#fef9c3;border-bottom:2px solid #eab308;padding:1px 2px;border-radius:2px}
+.hl-c{background:#fef2f2;border-bottom:2px solid #ef4444;padding:1px 2px;border-radius:2px}
+.hl-w{background:#eff6ff;border-bottom:2px solid #3b82f6;padding:1px 2px;border-radius:2px}
+.hl-sa{background:#faf5ff;border-bottom:2px solid #8b5cf6;padding:1px 2px;border-radius:2px}
+
+/* SA tracked changes */
+.sa-del{text-decoration:line-through;color:#dc2626;background:#fef2f2}
+.sa-ins{color:#059669;background:#f0fdf4;border-bottom:1px dashed #059669}
+.sa-q{color:#2563eb;font-weight:600;background:#eff6ff;padding:2px 5px;border-radius:3px;font-size:15px}
+.sa-directive{background:#fef2f2;border:1px solid #fecaca;padding:8px 12px;border-radius:5px;font-size:14px;color:#991b1b;margin:8px 0}
+
+/* Exhibit */
+.exhibit{margin:18px 0;border-radius:6px;overflow:hidden;border:1px solid #e2e8f0}
+.ex-bar{background:#f8fafc;padding:6px 12px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2e8f0}
+.ex-label{font-size:10px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.4px}
+.ex-tag{font-size:9px;color:#059669;background:#f0fdf4;padding:2px 7px;border-radius:4px;font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:15px}
+thead{background:#f1f5f9}
+th{padding:8px 12px;text-align:right;font-weight:600;color:#475569;font-size:11px;border-bottom:2px solid #e2e8f0}
+th:first-child{text-align:left}
+td{padding:8px 12px;text-align:right;color:#334155;border-bottom:1px solid #f1f5f9;font-variant-numeric:tabular-nums}
+td:first-child{text-align:left;color:#64748b;font-weight:500}
+
+/* Right panel */
+.rpanel{width:350px;background:#fff;border-left:1px solid #e5e5e7;display:flex;flex-direction:column;flex-shrink:0}
+.rp-head{padding:10px 14px;border-bottom:1px solid #e5e5e7;display:flex;align-items:center;justify-content:space-between}
+.rp-title{font-size:18px;font-weight:700;color:#0f172a;display:flex;align-items:center;gap:6px}
+.ai-badge{background:#2563eb;color:#fff;font-size:9px;font-weight:800;padding:2px 5px;border-radius:3px}
+.sa-badge{background:#7c3aed;color:#fff;font-size:9px;font-weight:800;padding:2px 5px;border-radius:3px}
+.rp-sub{font-size:12px;color:#9ca3af}
+.rp-body{flex:1;overflow-y:auto;padding:10px 14px}
+.rp-body::-webkit-scrollbar{width:4px}
+.rp-body::-webkit-scrollbar-thumb{background:#e5e5e7;border-radius:2px}
+.rp-foot{padding:10px 14px;border-top:1px solid #e5e5e7;background:#fafafa;font-size:13px;color:#9ca3af;display:flex;justify-content:space-between;align-items:center}
+.rp-foot span{color:#374151;font-weight:600}
+
+/* Cards */
+.card{background:#fff;border:1px solid #e5e5e7;border-radius:8px;padding:14px;margin-bottom:10px;border-left:4px solid #2563eb;transition:all .12s}
+.card:hover{box-shadow:0 1px 6px rgba(0,0,0,.04)}
+.card.card-sa{border-left-color:#7c3aed;background:#fcfaff}
+.card.cg{border-left-color:#22c55e;opacity:.45}
+.source-badge{font-size:12px;font-weight:700;padding:2px 8px;border-radius:4px;display:inline-flex;align-items:center;gap:3px}
+.source-ai{background:#eff6ff;color:#2563eb}
+.source-sa{background:#f3e8ff;color:#7c3aed}
+.card-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.tag{font-size:12px;font-weight:700;padding:2px 6px;border-radius:3px;text-transform:uppercase;letter-spacing:.3px}
+.tag-c{background:#fef2f2;color:#dc2626}
+.tag-w{background:#eff6ff;color:#2563eb}
+.tag-s{background:#faf5ff;color:#7c3aed}
+.tag-r{background:#f0fdf4;color:#16a34a}
+.card-src{font-size:10px;color:#9ca3af}
+.card-q{font-size:14px;color:#64748b;background:#f8fafc;padding:6px 8px;border-radius:4px;margin-bottom:6px;border-left:2px solid #e2e8f0;font-family:'Source Serif 4',serif;font-style:italic;line-height:1.5}
+.card-b{font-size:15px;color:#334155;line-height:1.5;margin-bottom:6px}
+.card-b strong{color:#0f172a}
+.suggest{background:#f0fdf4;border:1px dashed #bbf7d0;padding:8px 10px;border-radius:4px;font-size:14px;color:#166534;margin:4px 0 8px;line-height:1.4;font-family:'Source Serif 4',serif}
+.card-acts{display:flex;gap:4px}
+.ab{font-size:13px;padding:6px 14px;border-radius:4px;border:1px solid;cursor:pointer;font-weight:600;font-family:inherit}
+.ab-g{background:#f0fdf4;color:#16a34a;border-color:#dcfce7}
+.ab-b{background:#eff6ff;color:#2563eb;border-color:#dbeafe}
+.ab-r{background:#fff;color:#9ca3af;border-color:#e5e5e7}
+
+/* SA row */
+.sa-row{display:flex;align-items:center;gap:5px;margin-bottom:6px}
+.sa-av{width:18px;height:18px;border-radius:50%;background:#7c3aed;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;color:#fff}
+.sa-nm{font-size:11px;font-weight:600;color:#7c3aed}
+.sa-tm{font-size:10px;color:#9ca3af;margin-left:auto}
+
+/* Reject reason */
+.reject-box{background:#fff7ed;border:1px solid #fed7aa;border-radius:5px;padding:10px 12px;margin:4px 0 8px;font-size:14px;color:#9a3412;line-height:1.4}
+.reject-box strong{color:#7c2d12}
+
+/* Report list */
+.list-page{flex:1;overflow-y:auto;padding:32px 40px;background:#f5f5f5}
+.list-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}
+.list-title{font-size:28px;font-weight:700;color:#0f172a}
+.list-filters{display:flex;gap:6px;margin-bottom:20px}
+.filter-btn{padding:8px 18px;border-radius:7px;border:1px solid #e5e5e7;background:#fff;font-size:14px;font-weight:500;cursor:pointer;color:#6b7280;font-family:inherit}
+.filter-btn.active{background:#2563eb;color:#fff;border-color:#2563eb}
+.list-table{background:#fff;border-radius:8px;overflow:hidden;border:1px solid #e5e5e7}
+.lt-head{display:grid;grid-template-columns:2fr 1fr 100px 120px 100px 80px;padding:10px 16px;background:#f8fafc;border-bottom:2px solid #e5e5e7;font-size:11px;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:.5px}
+.lt-row{display:grid;grid-template-columns:2fr 1fr 110px 120px 100px 80px;padding:16px 16px;border-bottom:1px solid #f1f5f9;align-items:center;font-size:15px;cursor:pointer;transition:background .1s}
+.lt-row:hover{background:#f8fafc}
+.lt-title{font-weight:600;color:#0f172a}
+.lt-sub{font-size:11px;color:#9ca3af}
+.lt-pill{font-size:13px;font-weight:700;padding:2px 8px;border-radius:8px;display:inline-block}
+
+/* Lock bar */
+.lock-bar{max-width:740px;margin:16px auto 0;padding:7px 14px;font-size:11px;color:#9ca3af;background:#f8fafc;border:1px solid #e2e8f0;border-bottom:none;border-radius:3px 3px 0 0;display:flex;align-items:center;gap:5px}
+
+/* Disclaimer */
+.disclaimer{margin-top:36px;padding-top:16px;border-top:1px solid #e2e8f0;font-size:10px;color:#9ca3af;line-height:1.7}
+.disclaimer strong{color:#6b7280}
+.approval-stamp{margin-top:16px;padding:10px 14px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:6px;font-size:11px;color:#166534;display:flex;align-items:center;gap:8px}
+
+/* Timeline */
+.tl-item{display:flex;gap:8px;padding:6px 0;position:relative;font-size:13px}
+.tl-item:not(:last-child)::before{content:'';position:absolute;left:8px;top:24px;bottom:-6px;width:1px;background:#e2e8f0}
+.tl-dot{width:16px;height:16px;border-radius:50%;background:#f1f5f9;display:flex;align-items:center;justify-content:center;font-size:8px;flex-shrink:0}
+.tl-dot.g{background:#f0fdf4;color:#059669}.tl-dot.b{background:#eff6ff;color:#2563eb}.tl-dot.p{background:#faf5ff;color:#7c3aed}
+.tl-content{color:#374151;line-height:1.4}
+.tl-time{font-size:10px;color:#9ca3af}
+
+/* Info rows */
+.info-section{margin-bottom:16px}
+.info-label{font-size:9px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.7px;margin-bottom:6px}
+.info-row{display:flex;justify-content:space-between;padding:5px 0;font-size:14px}
+.info-k{color:#6b7280}.info-v{color:#1e293b;font-weight:500}
+.info-v.green{color:#059669}
+.divider{border:none;border-top:1px solid #f1f5f9;margin:12px 0}
+</style>
+</head>
+<body>
+
+<!-- Screen navigation -->
+<div class="screen-nav">
+  <button class="screen-btn active" onclick="show('list')">1. Report List</button>
+  <button class="screen-btn" onclick="show('draft')">2. Draft</button>
+  <button class="screen-btn" onclick="show('review')">3. SA Review</button>
+  <button class="screen-btn" onclick="show('revision')">4. Revision</button>
+  <button class="screen-btn" onclick="show('published')">5. Published</button>
+</div>
+
+<!-- ============ SCREEN 1: REPORT LIST ============ -->
+<div class="screen active" id="s-list">
+  <div class="topbar">
+    <div class="topbar-left"><div class="logo">Linq</div><span style="font-size:16px;color:#374151;font-weight:500;margin-left:8px">Research</span></div>
+    <div class="topbar-right">
+      <div class="avatars"><div class="av av1">JP</div></div>
+      <button class="btn btn-b" onclick="show('draft')">+ New Report</button>
+    </div>
+  </div>
+  <div class="list-page">
+    <div class="list-header"><div class="list-title">My Reports</div></div>
+    <div class="list-filters">
+      <button class="filter-btn active" onclick="filterList('all',this)">All (5)</button>
+      <button class="filter-btn" onclick="filterList('draft',this)">Draft (1)</button>
+      <button class="filter-btn" onclick="filterList('review',this)">In Review (2)</button>
+      <button class="filter-btn" onclick="filterList('published',this)">Published (2)</button>
+    </div>
+    <div class="list-table">
+      <div class="lt-head"><span>Report</span><span>Authors</span><span>Status</span><span>Updated</span><span>Round</span><span></span></div>
+      <div class="lt-row" data-status="review" onclick="show('review')">
+        <div><div class="lt-title">Samsung Electronics — Initiation</div><div class="lt-sub">005930.KS · BUY · ₩85,000</div></div>
+        <div style="font-size:13px;color:#6b7280">JP, SK</div>
+        <div><span class="lt-pill pill-review">SA Review</span></div>
+        <div style="font-size:13px;color:#6b7280">2 min ago</div>
+        <div style="font-size:13px;color:#6b7280">Round 2</div>
+        <div style="font-size:13px;color:#2563eb;font-weight:600;cursor:pointer">Open →</div>
+      </div>
+      <div class="lt-row" data-status="draft" onclick="show('draft')">
+        <div><div class="lt-title">SK Hynix — Earnings Update</div><div class="lt-sub">000660.KS · BUY · ₩240,000</div></div>
+        <div style="font-size:13px;color:#6b7280">JP</div>
+        <div><span class="lt-pill pill-draft">Draft</span></div>
+        <div style="font-size:13px;color:#6b7280">1 hr ago</div>
+        <div style="font-size:13px;color:#6b7280">—</div>
+        <div style="font-size:13px;color:#2563eb;font-weight:600;cursor:pointer">Open →</div>
+      </div>
+      <div class="lt-row" data-status="published" onclick="show('published')">
+        <div><div class="lt-title">TSMC — AI Capex Deep Dive</div><div class="lt-sub">2330.TW · BUY · NT$1,200</div></div>
+        <div style="font-size:13px;color:#6b7280">JP, SK</div>
+        <div><span class="lt-pill pill-published">Published</span></div>
+        <div style="font-size:13px;color:#6b7280">Mar 20</div>
+        <div style="font-size:13px;color:#6b7280">Round 1</div>
+        <div style="font-size:13px;color:#2563eb;font-weight:600;cursor:pointer">View →</div>
+      </div>
+      <div class="lt-row" data-status="review" onclick="show('revision')">
+        <div><div class="lt-title">LG Energy Solution — Flash Note</div><div class="lt-sub">373220.KS · HOLD · ₩380,000</div></div>
+        <div style="font-size:13px;color:#6b7280">SK</div>
+        <div><span class="lt-pill pill-revision">Revision</span></div>
+        <div style="font-size:13px;color:#6b7280">3 hr ago</div>
+        <div style="font-size:13px;color:#6b7280">Round 3</div>
+        <div style="font-size:13px;color:#2563eb;font-weight:600;cursor:pointer">Open →</div>
+      </div>
+      <div class="lt-row" data-status="published" onclick="show('published')">
+        <div><div class="lt-title">Naver — Commerce Segment Update</div><div class="lt-sub">035420.KS · BUY · ₩250,000</div></div>
+        <div style="font-size:13px;color:#6b7280">JP</div>
+        <div><span class="lt-pill pill-published">Published</span></div>
+        <div style="font-size:13px;color:#6b7280">Mar 18</div>
+        <div style="font-size:13px;color:#6b7280">Round 2</div>
+        <div style="font-size:13px;color:#2563eb;font-weight:600;cursor:pointer">View →</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SCREEN 2: DRAFT ============ -->
+<div class="screen" id="s-draft">
+  <div class="role-band role-band-blue"></div>
+  <div class="topbar">
+    <div class="topbar-left">
+      <button class="back-btn" onclick="show('list')">←</button>
+      <div class="logo">Linq</div>
+      <span class="role-pill-analyst">✍️ Analyst</span>
+      <input class="doc-input" value="Samsung Electronics — Initiation of Coverage">
+    </div>
+    <div class="topbar-mid"><span class="save-dot"></span><span style="font-size:13px;color:#9ca3af;margin-left:4px">Saved</span></div>
+    <div class="topbar-right">
+      <span class="pill pill-draft">Draft</span>
+      <div class="avatars"><div class="av av1">JP</div><div class="av av3">SK</div></div>
+      <button class="btn btn-b" onclick="show('review')">Submit</button>
+    </div>
+  </div>
+  <div class="toolbar">
+    <select class="tb-sel"><option>Body</option><option>Heading 1</option></select><div class="tb-sep"></div>
+    <button class="tb"><b>B</b></button><button class="tb"><i>I</i></button><button class="tb" style="text-decoration:underline">U</button><div class="tb-sep"></div>
+    <button class="tb">•≡</button><button class="tb">1.</button><div class="tb-sep"></div>
+    <button class="tb">⊞</button><button class="tb">▣</button><div class="tb-sep"></div>
+    <button class="tb">🔗</button><button class="tb">💬</button><button class="tb" style="background:#fef9c3;font-size:10px" title="Highlight for teammate">🖍</button>
+  </div>
+  <div class="main-row">
+    <div class="editor-scroll"><div class="page">
+      <div class="meta"><div class="meta-c"><span class="meta-l">Ticker</span><span class="meta-v ticker">005930.KS</span></div><div class="meta-c"><span class="meta-l">Rating</span><span class="meta-v buy">BUY</span></div><div class="meta-c"><span class="meta-l">Target</span><span class="meta-v">₩85,000</span></div><div class="meta-c"><span class="meta-l">Date</span><span class="meta-v">3/23/26</span></div><div class="meta-c"><span class="meta-l">Type</span><span class="meta-v">Initiation</span></div></div>
+      <div class="blk t1 serif">Samsung Electronics: AI Semiconductor Upcycle Begins</div>
+      <div class="blk t-sub">HBM3E ramp and advanced packaging drive structural margin expansion</div>
+      <div class="t-auth"><strong>Jaeseon Park</strong> · jaeseon.park@linqalpha.com &nbsp;|&nbsp; <strong>Sarah Kim</strong> · sarah.kim@linqalpha.com</div>
+      <div class="callout"><div class="callout-l">Key Takeaway</div><div class="serif" style="font-size:13.5px;line-height:1.7;color:#1e40af">We initiate with BUY and ₩85,000 TP (32% upside). Samsung's HBM3E ramp positions it as the primary beneficiary of AI infrastructure spend.</div></div>
+      <div class="blk t-h2 serif">Investment Thesis</div>
+      <div class="blk t-p serif">Samsung Electronics is well-positioned to be a major beneficiary of the accelerating AI infrastructure buildout. We initiate coverage with a BUY rating and ₩85,000 target price, implying 32% upside.</div>
+      <div class="blk t-p serif">The company will dominate the HBM market as its HBM3E products achieve yield parity with SK Hynix by 2H26E. We expect HBM revenue to reach ₩18.2T in FY26E, representing 45% YoY growth.</div>
+      <div class="blk t-p serif">Our channel checks indicate that Samsung has secured qualification from a major US hyperscaler for its 12-layer HBM3E stack, with volume shipments expected in Q3 2026.</div>
+      <div class="blk t-h2 serif">Financial Summary</div>
+      <div class="exhibit"><div class="ex-bar"><span class="ex-label">Exhibit 1 — Key Estimates</span></div>
+        <table><thead><tr><th>(₩T)</th><th>FY24</th><th>FY25E</th><th>FY26E</th><th>FY27E</th></tr></thead><tbody>
+        <tr><td>Revenue</td><td>300.9</td><td>328.5</td><td>371.2</td><td>402.8</td></tr>
+        <tr><td>OP</td><td>32.7</td><td>48.3</td><td>62.1</td><td>71.5</td></tr>
+        <tr><td>HBM Rev</td><td>5.2</td><td>12.5</td><td>18.2</td><td>25.1</td></tr>
+        <tr><td>EPS (₩)</td><td>4,350</td><td>6,820</td><td><span class="hl-team">xx</span></td><td><span class="hl-team">xx</span></td></tr>
+        </tbody></table>
+      </div>
+      <div class="blk t-p serif">We forecast OP of ₩62.1T for FY26E. Our estimate is materially above consensus of ₩55.8T, reflecting more aggressive HBM ramp assumptions. <span class="hl-team">@SK — EPS FY26E/27E 채워주세요</span></div>
+      <div class="exhibit"><div class="ex-bar"><span class="ex-label">Exhibit 2 — HBM Revenue Trajectory</span></div>
+        <div style="padding:24px 20px;display:flex;align-items:flex-end;gap:12px;height:160px;background:#fff">
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px"><div style="background:#bfdbfe;width:100%;height:24px;border-radius:3px 3px 0 0"></div><span style="font-size:11px;color:#64748b">FY24</span><span style="font-size:12px;font-weight:600;color:#334155">5.2</span></div>
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px"><div style="background:#93c5fd;width:100%;height:48px;border-radius:3px 3px 0 0"></div><span style="font-size:11px;color:#64748b">FY25E</span><span style="font-size:12px;font-weight:600;color:#334155">12.5</span></div>
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px"><div style="background:#60a5fa;width:100%;height:68px;border-radius:3px 3px 0 0"></div><span style="font-size:11px;color:#64748b">FY26E</span><span style="font-size:12px;font-weight:600;color:#334155">18.2</span></div>
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px"><div style="background:#2563eb;width:100%;height:90px;border-radius:3px 3px 0 0"></div><span style="font-size:11px;color:#64748b">FY27E</span><span style="font-size:12px;font-weight:600;color:#334155">25.1</span></div>
+        </div>
+        <div style="padding:4px 14px 8px;font-size:10px;color:#94a3b8;border-top:1px solid #f1f5f9">Source: Company data, LinqAlpha estimates. Unit: ₩ Trillion</div>
+      </div>
+      <div class="blk t-h2 serif">Valuation</div>
+      <div class="blk t-p serif">Our ₩85,000 TP is based on 12x FY26E P/E, a justified premium to the 5-year average of 10x, reflecting the structural shift in memory mix toward high-value AI products.</div>
+    </div></div>
+  </div>
+</div>
+
+<!-- ============ SCREEN 3: SA REVIEW ============ -->
+<div class="screen" id="s-review">
+  <div class="role-band role-band-purple"></div>
+  <div class="topbar">
+    <div class="topbar-left">
+      <button class="back-btn" onclick="show('list')">←</button><div class="logo">Linq</div>
+      <span class="role-pill-sa">🔍 SA</span>
+      <input class="doc-input" value="Samsung Electronics — Initiation of Coverage">
+    </div>
+    <div class="topbar-mid"><span class="save-dot"></span><span style="font-size:13px;color:#9ca3af;margin-left:4px">Saved</span></div>
+    <div class="topbar-right">
+      <span class="pill pill-round">Round 2</span><span class="pill pill-review">SA Review</span>
+      <div class="avatars"><div class="av av2">MC</div><span class="av-name">Michael Chen reviewing</span></div>
+      <div style="width:1px;height:24px;background:#e5e5e7;margin:0 4px"></div>
+      <div class="avatars"><div class="av av1">JP</div><div class="av av3">SK</div></div>
+      <button class="btn btn-o" onclick="show('revision')">Return</button>
+      <button class="btn btn-g" onclick="show('published')">Approve</button>
+    </div>
+  </div>
+  <div class="toolbar">
+    <select class="tb-sel"><option>Body</option></select><div class="tb-sep"></div>
+    <button class="tb"><b>B</b></button><button class="tb"><i>I</i></button><button class="tb" style="text-decoration:underline">U</button><div class="tb-sep"></div>
+    <button class="tb">•≡</button><button class="tb">1.</button><div class="tb-sep"></div>
+    <button class="tb">⊞</button><button class="tb">▣</button><div class="tb-sep"></div>
+    <button class="tb">🔗</button><button class="tb">💬</button>
+  </div>
+  <div class="main-row">
+    <div class="editor-scroll"><div class="page">
+      <div class="meta"><div class="meta-c"><span class="meta-l">Ticker</span><span class="meta-v ticker">005930.KS</span></div><div class="meta-c"><span class="meta-l">Rating</span><span class="meta-v buy">BUY</span></div><div class="meta-c"><span class="meta-l">Target</span><span class="meta-v">₩85,000</span></div><div class="meta-c"><span class="meta-l">Date</span><span class="meta-v">3/23/26</span></div><div class="meta-c"><span class="meta-l">Type</span><span class="meta-v">Initiation</span></div></div>
+      <div class="t1 serif">Samsung Electronics: AI Semiconductor Upcycle Begins</div>
+      <div class="t-sub">HBM3E ramp and advanced packaging drive structural margin expansion</div>
+      <div class="t-auth"><strong>Jaeseon Park</strong> · jaeseon.park@linqalpha.com &nbsp;|&nbsp; <strong>Sarah Kim</strong> · sarah.kim@linqalpha.com</div>
+      <div class="callout"><div class="callout-l">Key Takeaway</div><div class="serif" style="font-size:13.5px;line-height:1.7;color:#1e40af">We initiate with BUY and ₩85,000 TP (32% upside). Samsung's HBM3E ramp positions it as the primary beneficiary of AI infrastructure spend.</div></div>
+      <div class="t-h2 serif">Investment Thesis</div>
+      <div class="t-p serif">Samsung Electronics is well-positioned to be a major beneficiary of the accelerating AI infrastructure buildout. We initiate coverage with a BUY rating and ₩85,000 target price, implying 32% upside.</div>
+      <div class="t-p serif">The company <span class="hl-c">will dominate the HBM market</span> as its HBM3E products achieve yield parity with SK Hynix by 2H26E. We expect HBM revenue to reach ₩18.2T in FY26E, representing 45% YoY growth. <span class="sa-q">**unchanged even with the new SK Hynix TP?**</span></div>
+      <div class="t-p serif">Our channel checks indicate that Samsung has secured qualification from <span class="sa-del">a major US hyperscaler</span> <span class="sa-ins">one of the top-three US hyperscalers</span> for its 12-layer HBM3E stack, with volume shipments expected in Q3 2026.</div>
+    </div></div>
+    <div class="rpanel">
+      <div class="rp-head"><div class="rp-title">Review</div><span class="rp-sub">3 open</span></div>
+      <div class="rp-body">
+        <div class="card"><div class="card-h"><span class="source-badge source-ai">🤖 AI</span><span class="tag tag-c">Compliance</span></div><div class="card-q">"will dominate the HBM market"</div><div class="card-b"><strong>Promissory language</strong> — may violate regulatory guidelines</div><div class="suggest">→ "is positioned to gain significant share in the HBM market"</div><div class="card-acts"><button class="ab ab-g">Accept</button><button class="ab ab-b">Edit Myself</button><button class="ab ab-r">Reject</button></div></div>
+        <div class="card card-sa"><div class="card-h"><span class="source-badge source-sa">SA: Michael Chen</span><span class="tag tag-s">Suggested Edit</span></div><div class="card-q">"a major US hyperscaler" → "one of the top-three US hyperscalers"</div><div class="card-b">Too specific — potential MNPI concern</div><div class="card-acts"><button class="ab ab-g">Accept</button><button class="ab ab-b">Edit Myself</button><button class="ab ab-r">Reject</button></div></div>
+        <div class="card card-sa"><div class="card-h"><span class="source-badge source-sa">SA: Michael Chen</span><span class="tag tag-s">Question</span></div><div class="card-b">Is ₩18.2T unchanged even with the new SK Hynix TP?</div><div class="card-acts"><button class="ab ab-b">Reply</button></div></div>
+      </div>
+      <div class="rp-foot">Version <span>v2</span> · Round <span>2</span> <button class="btn btn-o" style="font-size:10px;padding:3px 8px">Diff</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SCREEN 4: REVISION ============ -->
+<div class="screen" id="s-revision">
+  <div class="role-band role-band-blue"></div>
+  <div class="topbar">
+    <div class="topbar-left">
+      <button class="back-btn" onclick="show('list')">←</button><div class="logo">Linq</div>
+      <span class="role-pill-analyst">✍️ Analyst</span>
+      <input class="doc-input" value="Samsung Electronics — Initiation of Coverage">
+    </div>
+    <div class="topbar-mid"><span class="save-dot"></span><span style="font-size:13px;color:#9ca3af;margin-left:4px">Saved</span></div>
+    <div class="topbar-right">
+      <span class="pill pill-round">Round 2</span><span class="pill pill-revision">Needs Revision</span>
+      <div class="avatars"><div class="av av1">JP</div><div class="av av3">SK</div></div>
+      <button class="btn btn-y" onclick="show('review')">Resubmit</button>
+    </div>
+  </div>
+  <div class="banner banner-red">⚠️ <span><strong>Michael Chen (SA)</strong> returned this report — 3 items to address</span><span class="banner-count">3 open</span></div>
+  <div class="toolbar">
+    <select class="tb-sel"><option>Body</option></select><div class="tb-sep"></div>
+    <button class="tb"><b>B</b></button><button class="tb"><i>I</i></button><button class="tb" style="text-decoration:underline">U</button><div class="tb-sep"></div>
+    <button class="tb">•≡</button><button class="tb">1.</button><div class="tb-sep"></div>
+    <button class="tb">⊞</button><button class="tb">▣</button><div class="tb-sep"></div>
+    <button class="tb">🔗</button><button class="tb">💬</button>
+  </div>
+  <div class="main-row">
+    <div class="editor-scroll"><div class="page">
+      <div class="meta"><div class="meta-c"><span class="meta-l">Ticker</span><span class="meta-v ticker">005930.KS</span></div><div class="meta-c"><span class="meta-l">Rating</span><span class="meta-v buy">BUY</span></div><div class="meta-c"><span class="meta-l">Target</span><span class="meta-v">₩85,000</span></div><div class="meta-c"><span class="meta-l">Date</span><span class="meta-v">3/23/26</span></div><div class="meta-c"><span class="meta-l">Type</span><span class="meta-v">Initiation</span></div></div>
+      <div class="t1 serif">Samsung Electronics: AI Semiconductor Upcycle Begins</div>
+      <div class="t-sub">HBM3E ramp and advanced packaging drive structural margin expansion</div>
+      <div class="t-auth"><strong>Jaeseon Park</strong> · jaeseon.park@linqalpha.com &nbsp;|&nbsp; <strong>Sarah Kim</strong> · sarah.kim@linqalpha.com</div>
+      <div class="callout"><div class="callout-l">Key Takeaway</div><div class="serif" style="font-size:13.5px;line-height:1.7;color:#1e40af">We initiate with BUY and ₩85,000 TP (32% upside). Samsung's HBM3E ramp positions it as the primary beneficiary of AI infrastructure spend.</div></div>
+      <div class="t-h2 serif">Investment Thesis</div>
+      <div class="blk t-p serif">Samsung Electronics is <span class="hl-w">well-positioned to be a major beneficiary of</span> the accelerating AI infrastructure buildout. We initiate coverage with a BUY rating and ₩85,000 target price, implying 32% upside.</div>
+      <div class="blk t-p serif">The company <span class="hl-c">will dominate the HBM market</span> as its HBM3E products achieve yield parity with SK Hynix by 2H26E. We expect HBM revenue to reach ₩18.2T in FY26E, representing 45% YoY growth.</div>
+      <div class="blk t-p serif">Our channel checks indicate that Samsung has secured qualification from <span class="sa-del">a major US hyperscaler</span> <span class="sa-ins">one of the top-three US hyperscalers</span> for its 12-layer HBM3E stack.</div>
+      <div class="sa-directive">⚠ Compliance: Remove specific hyperscaler reference or use generic language.</div>
+    </div></div>
+    <div class="rpanel">
+      <div class="rp-head"><div class="rp-title">Feedback</div><span class="rp-sub">3 to address</span></div>
+      <div class="rp-body">
+        <div class="card"><div class="card-h"><span class="source-badge source-ai">🤖 AI</span><span class="tag tag-c">Compliance</span></div><div class="card-q">"will dominate the HBM market"</div><div class="suggest">→ "is positioned to gain significant share"</div><div class="card-acts"><button class="ab ab-g">Accept</button><button class="ab ab-b">Edit Myself</button><button class="ab ab-r">Reject</button></div></div>
+        <div class="card card-sa"><div class="card-h"><span class="source-badge source-sa">SA: Michael Chen</span><span class="tag tag-s">Suggested Edit</span></div><div class="card-q">"a major US hyperscaler" → "one of the top-three"</div><div class="card-acts"><button class="ab ab-g">Accept</button><button class="ab ab-b">Edit Myself</button><button class="ab ab-r">Reject</button></div></div>
+        <div class="card card-sa">
+          <div class="card-h"><span class="source-badge source-sa">SA: Michael Chen</span><span class="tag tag-s">Question</span></div>
+          <div class="card-b">Is ₩18.2T unchanged with the new SK Hynix TP?</div>
+          <div class="reject-box"><strong>Analyst reply:</strong> Yes — our Samsung HBM estimate is independent of SK Hynix's TP. Different customer mix.</div>
+          <div class="card-acts"><button class="ab ab-g">Resolve</button></div>
+        </div>
+      </div>
+      <div class="rp-foot">Version <span>v2</span> · Round <span>2</span> <button class="btn btn-o" style="font-size:10px;padding:3px 8px">Diff</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SCREEN 5: PUBLISHED ============ -->
+<div class="screen" id="s-published">
+  <div class="role-band role-band-green"></div>
+  <div class="topbar">
+    <div class="topbar-left">
+      <button class="back-btn" onclick="show('list')">←</button><div class="logo">Linq</div>
+      <span style="font-size:15px;color:#374151;font-weight:500;margin-left:8px">Samsung Electronics — Initiation of Coverage</span>
+    </div>
+    <div class="topbar-mid"><span style="font-size:13px;color:#9ca3af">Published <strong style="color:#059669">3/23/26 · 2:45 PM</strong> · Approved by Michael Chen</span></div>
+    <div class="topbar-right">
+      <span class="pill pill-published">Published</span>
+      <button class="btn btn-o">View PDF</button>
+      <button class="btn btn-o" style="background:#f0f9ff;border-color:#bfdbfe;color:#2563eb">Copy Link</button>
+    </div>
+  </div>
+  <div class="banner banner-green">✅ <span>Report <strong>published</strong> · PDF generated · Email sent</span><div class="banner-links"><button class="banner-link banner-link-g">📄 PDF</button><button class="banner-link banner-link-g">🔗 Web</button><button class="banner-link banner-link-g">📧 Email Log</button></div></div>
+  <div class="main-row">
+    <div class="editor-scroll">
+      <div class="page">
+        <div class="meta"><div class="meta-c"><span class="meta-l">Ticker</span><span class="meta-v ticker">005930.KS</span></div><div class="meta-c"><span class="meta-l">Rating</span><span class="meta-v buy">BUY</span></div><div class="meta-c"><span class="meta-l">Target</span><span class="meta-v">₩85,000</span></div><div class="meta-c"><span class="meta-l">Date</span><span class="meta-v">3/23/26</span></div><div class="meta-c"><span class="meta-l">Type</span><span class="meta-v">Initiation</span></div></div>
+        <div class="t1 serif">Samsung Electronics: AI Semiconductor Upcycle Begins</div>
+        <div class="t-sub">HBM3E ramp and advanced packaging drive structural margin expansion</div>
+        <div class="t-auth"><strong>Jaeseon Park</strong> · jaeseon.park@linqalpha.com &nbsp;|&nbsp; <strong>Sarah Kim</strong> · sarah.kim@linqalpha.com</div>
+        <div class="callout"><div class="callout-l">Key Takeaway</div><div class="serif" style="font-size:13.5px;line-height:1.7;color:#1e40af">We initiate with BUY and ₩85,000 TP (32% upside). Samsung's HBM3E ramp positions it as the primary beneficiary of AI infrastructure spend.</div></div>
+        <div class="t-h2 serif">Investment Thesis</div>
+        <div class="t-p serif">Samsung Electronics stands to benefit most from the accelerating AI infrastructure buildout. We initiate coverage with a BUY rating and ₩85,000 target price, implying 32% upside.</div>
+        <div class="t-p serif">The company is positioned to gain significant share in the HBM market as its HBM3E products achieve yield parity with SK Hynix by 2H26E. We expect HBM revenue to reach ₩18.2T in FY26E, representing 45% YoY growth.</div>
+        <div class="t-p serif">Our channel checks indicate that Samsung has secured qualification from a leading US hyperscaler for its 12-layer HBM3E stack, with volume shipments expected in Q3 2026.</div>
+        <div class="t-h2 serif">Financial Summary</div>
+        <div class="exhibit"><div class="ex-bar"><span class="ex-label">Exhibit 1 — Key Estimates</span></div>
+          <table><thead><tr><th>(₩T)</th><th>FY24</th><th>FY25E</th><th>FY26E</th><th>FY27E</th></tr></thead><tbody>
+          <tr><td>Revenue</td><td>300.9</td><td>328.5</td><td>371.2</td><td>402.8</td></tr>
+          <tr><td>OP</td><td>32.7</td><td>48.3</td><td>62.1</td><td>71.5</td></tr>
+          <tr><td>HBM Rev</td><td>5.2</td><td>12.5</td><td>18.2</td><td>25.1</td></tr>
+          <tr><td>EPS (₩)</td><td>4,350</td><td>6,820</td><td>8,940</td><td>10,230</td></tr>
+          </tbody></table>
+        </div>
+        <div class="disclaimer"><strong>Important Disclosures</strong><br>This report has been prepared for informational purposes only. The analyst(s) certify that the views expressed accurately reflect their personal views. Past performance is not indicative of future results.</div>
+        <div class="approval-stamp"><span style="font-size:18px">✓</span><div><strong>Approved by Michael Chen (Supervisory Analyst)</strong><br>3/23/26 · 2:42 PM · Round 2 · v3</div></div>
+      </div>
+    </div>
+    <div class="rpanel">
+      <div class="rp-head"><div class="rp-title">Publication Details</div></div>
+      <div class="rp-body">
+        <div class="info-section"><div class="info-label">Distribution</div><div class="info-row"><span class="info-k">PDF</span><span class="info-v green">Generated ✓</span></div><div class="info-row"><span class="info-k">Web Link</span><span class="info-v green">Live ✓</span></div><div class="info-row"><span class="info-k">Email</span><span class="info-v green">Sent ✓</span></div></div>
+        <hr class="divider">
+        <div class="info-section"><div class="info-label">Report Info</div><div class="info-row"><span class="info-k">Version</span><span class="info-v">v3 (final)</span></div><div class="info-row"><span class="info-k">Rounds</span><span class="info-v">2</span></div><div class="info-row"><span class="info-k">AI Flags</span><span class="info-v">5 raised, 3 accepted</span></div><div class="info-row"><span class="info-k">SA Comments</span><span class="info-v">2</span></div></div>
+        <hr class="divider">
+        <div class="info-section"><div class="info-label">Timeline</div>
+          <div class="tl-item"><div class="tl-dot g">✓</div><div><div class="tl-content">Published & distributed</div><div class="tl-time">Today 2:45 PM</div></div></div>
+          <div class="tl-item"><div class="tl-dot g">✓</div><div><div class="tl-content">Approved by Michael Chen</div><div class="tl-time">Today 2:42 PM</div></div></div>
+          <div class="tl-item"><div class="tl-dot b">↻</div><div><div class="tl-content">Resubmitted (v3) by JP</div><div class="tl-time">Today 1:30 PM</div></div></div>
+          <div class="tl-item"><div class="tl-dot p">←</div><div><div class="tl-content">Returned by MC — 4 items</div><div class="tl-time">Today 11:15 AM</div></div></div>
+          <div class="tl-item"><div class="tl-dot b">→</div><div><div class="tl-content">Submitted (v2) by JP</div><div class="tl-time">Today 10:00 AM</div></div></div>
+          <div class="tl-item"><div class="tl-dot b">✎</div><div><div class="tl-content">Draft created</div><div class="tl-time">Yesterday 4:30 PM</div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.screen-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('s-'+id).classList.add('active');
+  const names={list:'1. Report List',draft:'2. Draft',review:'3. SA Review',revision:'4. Revision',published:'5. Published'};
+  document.querySelectorAll('.screen-btn').forEach(b=>{if(b.textContent===names[id])b.classList.add('active')});
+}
+
+// Filter list
+function filterList(status, btn){
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.lt-row').forEach(row=>{
+    if(status==='all'){row.style.display=''}
+    else{row.style.display=row.dataset.status===status?'':'none'}
+  });
+}
+
+// SA Review card actions
+document.querySelectorAll('.ab-g').forEach(b=>{
+  b.addEventListener('click',e=>{
+    e.stopPropagation();
+    const card=b.closest('.card');
+    if(!card)return;
+    card.classList.add('cg');card.style.borderLeftColor='#22c55e';card.style.opacity='.45';
+    const tag=card.querySelector('.tag');
+    if(tag){tag.className='tag tag-r';tag.textContent='Resolved'}
+    const acts=card.querySelector('.card-acts');
+    if(acts)acts.innerHTML='<span style="font-size:10px;color:#16a34a;font-weight:600">✓ Done</span>';
+  });
+});
+document.querySelectorAll('.ab-r').forEach(b=>{
+  b.addEventListener('click',e=>{
+    e.stopPropagation();
+    const card=b.closest('.card');
+    if(!card)return;
+    card.style.opacity='0';card.style.transform='translateX(16px)';card.style.transition='all .2s';
+    setTimeout(()=>card.style.display='none',200);
+  });
+});
+</script>
+</body>
+</html>
